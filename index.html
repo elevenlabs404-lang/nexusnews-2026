@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusNews 2026 — El pulso del mundo</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#0a0c10;color:#e8ecf3;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .container{max-width:1320px;margin:0 auto;padding:0 24px}
+
+  .topbar{background:#060709;border-bottom:1px solid #1a1d27;font-size:13px;color:#9aa3b2}
+  .topbar-row{display:flex;justify-content:space-between;align-items:center;height:36px;flex-wrap:wrap;gap:8px}
+  .topbar-left span{margin-right:18px}
+  .topbar-left strong{color:#e8ecf3}
+  .topbar-right{display:flex;gap:8px;align-items:center}
+  .topbar-right a{padding:4px 10px;border-radius:4px;transition:all .2s}
+  .topbar-right a:hover{background:#1a1d27;color:#fff}
+
+  .ticker{background:linear-gradient(90deg,#0d0f15 0%,#11141c 50%,#0d0f15 100%);border-bottom:1px solid #1a1d27;overflow:hidden;height:40px;display:flex;align-items:center;position:relative}
+  .ticker-label{background:linear-gradient(135deg,#ff2d55,#ff8a3d);color:#fff;padding:6px 18px;font-weight:700;font-size:12px;letter-spacing:1px;z-index:2;position:relative;height:40px;display:flex;align-items:center}
+  .ticker-wrap{flex:1;overflow:hidden;padding-left:24px}
+  .ticker-track{display:inline-flex;animation:scroll 60s linear infinite;white-space:nowrap}
+  .ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 22px;font-size:13.5px;border-right:1px solid #1a1d27}
+  .ticker-item .sym{color:#9aa3b2;font-weight:600}
+  .ticker-item .val{color:#e8ecf3;font-weight:700}
+  .up{color:#2ecc71}
+  .down{color:#ff4d4d}
+  @keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  header{position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);background:rgba(10,12,16,.92);border-bottom:1px solid #1a1d27}
+  .header-row{display:flex;align-items:center;justify-content:space-between;height:78px;gap:24px}
+  .logo{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:900;letter-spacing:-1px}
+  .logo-mark{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#ff2d55 0%,#ff8a3d 50%,#ffd166 100%);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:900}
+  .logo span b{color:#ff2d55}
+  .nav-main{display:flex;gap:6px;align-items:center}
+  .nav-main a{padding:8px 14px;font-size:14px;font-weight:600;color:#cdd2dc;border-radius:6px;transition:all .2s}
+  .nav-main a:hover{background:#161a24;color:#fff}
+  .nav-main a.active{color:#ff2d55}
+  .header-actions{display:flex;align-items:center;gap:10px}
+  .search{display:flex;align-items:center;background:#161a24;border:1px solid #1a1d27;border-radius:8px;padding:8px 12px;gap:8px;width:220px}
+  .search input{background:transparent;border:none;outline:none;color:#fff;font-size:13.5px;width:100%}
+  .btn{padding:9px 18px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;border:none;transition:all .2s}
+  .btn-ghost{background:transparent;color:#cdd2dc}
+  .btn-ghost:hover{background:#161a24;color:#fff}
+  .btn-primary{background:linear-gradient(135deg,#ff2d55,#ff8a3d);color:#fff;box-shadow:0 4px 14px rgba(255,45,85,.35)}
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,45,85,.5)}
+
+  .hero{padding:48px 0 32px}
+  .hero-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:start}
+  .hero-main{position:relative;border-radius:18px;overflow:hidden;cursor:pointer;background:#161a24;aspect-ratio:16/10;display:flex;align-items:flex-end}
+  .hero-main .ph{position:absolute;inset:0;background:linear-gradient(135deg,#1a1f3a 0%,#0d0f15 60%,#2d0a1a 100%)}
+  .hero-main .ph::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(255,45,85,.25),transparent 60%),radial-gradient(circle at 20% 80%,rgba(0,224,255,.2),transparent 60%)}
+  .hero-overlay{position:relative;z-index:2;padding:32px 36px;width:100%;background:linear-gradient(to top,rgba(0,0,0,.95) 0%,rgba(0,0,0,.7) 60%,transparent 100%)}
+  .tag{display:inline-block;background:#ff2d55;color:#fff;padding:4px 10px;border-radius:4px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:14px}
+  .tag.live{animation:pulse 1.8s infinite}
+  .tag.live::before{content:"● ";margin-right:4px}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  .hero-overlay h1{font-size:34px;font-weight:900;line-height:1.15;margin-bottom:14px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .hero-overlay p{color:#cdd2dc;font-size:15.5px;max-width:720px}
+  .meta{margin-top:18px;font-size:13px;color:#9aa3b2}
+  .meta strong{color:#e8ecf3}
+
+  .hero-side{display:flex;flex-direction:column;gap:20px}
+  .side-card{display:grid;grid-template-columns:120px 1fr;gap:16px;cursor:pointer;background:#11141c;border-radius:12px;overflow:hidden;padding:8px;transition:all .25s;border:1px solid #1a1d27}
+  .side-card:hover{transform:translateY(-2px);border-color:#ff2d55;background:#161a24}
+  .side-card .thumb{aspect-ratio:1;border-radius:8px;background:linear-gradient(135deg,#1c2230,#161a24);position:relative;overflow:hidden}
+  .side-card .body{padding:8px 4px}
+  .side-card h3{font-size:15.5px;font-weight:700;line-height:1.3;margin-bottom:6px}
+  .side-card .cat{font-size:11px;color:#ff2d55;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .side-card .time{font-size:11.5px;color:#9aa3b2;margin-top:4px}
+
+  section.block{padding:48px 0}
+  .section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;padding-bottom:16px;border-bottom:2px solid #1a1d27}
+  .section-head h2{font-size:26px;font-weight:900;letter-spacing:-.5px;position:relative;padding-left:14px}
+  .section-head h2::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:linear-gradient(180deg,#ff2d55,#ff8a3d);border-radius:4px}
+  .section-head .more{font-size:13px;color:#ff2d55;font-weight:600}
+  .section-head .more:hover{text-decoration:underline}
+
+  .cat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:8px}
+  .cat-card{background:#11141c;border:1px solid #1a1d27;border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;transition:all .25s}
+  .cat-card:hover{transform:translateY(-3px);border-color:#ff2d55;background:#161a24}
+  .cat-card .icon{font-size:32px;margin-bottom:8px}
+  .cat-card .name{font-size:13.5px;font-weight:700}
+  .cat-card .count{font-size:11px;color:#9aa3b2;margin-top:4px}
+
+  .news-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .news-card{background:#11141c;border:1px solid #1a1d27;border-radius:14px;overflow:hidden;cursor:pointer;transition:all .3s;display:flex;flex-direction:column}
+  .news-card:hover{transform:translateY(-4px);border-color:#ff2d55;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .news-card .img{aspect-ratio:16/10;background:#1c2230;position:relative;overflow:hidden}
+  .news-card .body{padding:18px;flex:1;display:flex;flex-direction:column}
+  .news-card .cat{font-size:11px;color:#ff2d55;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .news-card h3{font-size:16px;font-weight:700;line-height:1.3;margin-bottom:10px;flex:1}
+  .news-card .meta{font-size:12px;color:#9aa3b2;margin-top:auto}
+
+  .two-col{display:grid;grid-template-columns:2fr 1fr;gap:36px}
+  .sidebar{display:flex;flex-direction:column;gap:24px}
+
+  .top-list{background:#11141c;border:1px solid #1a1d27;border-radius:14px;padding:20px}
+  .top-list .item{display:grid;grid-template-columns:46px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid #1a1d27;align-items:center}
+  .top-list .item:last-child{border-bottom:none}
+  .top-list .num{font-size:28px;font-weight:900;color:#ff2d55;font-family:Georgia,serif;line-height:1}
+  .top-list h4{font-size:14.5px;font-weight:700;line-height:1.3;margin-bottom:4px}
+  .top-list .cat{font-size:11px;color:#9aa3b2;text-transform:uppercase;letter-spacing:.5px}
+
+  .weather-card{background:linear-gradient(135deg,#1a3c6e 0%,#0d1f3a 100%);border-radius:14px;padding:24px;color:#fff}
+  .weather-card .city{font-size:14px;opacity:.85;margin-bottom:6px}
+  .weather-card .temp{font-size:48px;font-weight:900;line-height:1;margin-bottom:6px}
+  .weather-card .cond{font-size:14px;opacity:.9;margin-bottom:18px}
+  .weather-card .row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)}
+  .weather-card .row span:last-child{font-weight:700}
+
+  .feature-card{background:#11141c;border:1px solid #1a1d27;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .feature-card .img{aspect-ratio:1;background:linear-gradient(135deg,#2d0a1a 0%,#3a1a0a 100%);position:relative;overflow:hidden}
+  .feature-card .body{padding:36px;display:flex;flex-direction:column;justify-content:center}
+  .feature-card h2{font-size:28px;font-weight:900;line-height:1.2;margin-bottom:16px}
+  .feature-card p{color:#cdd2dc;font-size:15px;margin-bottom:20px}
+  .feature-card .meta{font-size:13px;color:#9aa3b2}
+
+  .most-row{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+  .most-item{background:#11141c;border:1px solid #1a1d27;border-radius:12px;overflow:hidden;cursor:pointer;transition:all .25s}
+  .most-item:hover{transform:translateY(-3px);border-color:#ff8a3d}
+  .most-item .img{aspect-ratio:4/3;background:linear-gradient(135deg,#3a1a0a,#5a2a1a);position:relative}
+  .most-item .body{padding:14px}
+  .most-item .n{font-size:11px;color:#ff8a3d;font-weight:700;margin-bottom:6px}
+  .most-item h4{font-size:14px;font-weight:700;line-height:1.3}
+
+  .poll{background:#11141c;border:1px solid #1a1d27;border-radius:14px;padding:24px}
+  .poll h3{font-size:18px;font-weight:800;margin-bottom:18px}
+  .poll-opt{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#161a24;border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:14px;transition:all .2s}
+  .poll-opt:hover{background:#1c2230}
+  .pct{font-size:12px;color:#9aa3b2;font-weight:700}
+
+  .newsletter{background:linear-gradient(135deg,#ff2d55 0%,#ff8a3d 100%);border-radius:18px;padding:48px;text-align:center;color:#fff;margin:48px 0}
+  .newsletter h2{font-size:32px;font-weight:900;margin-bottom:12px}
+  .newsletter p{font-size:15px;opacity:.95;margin-bottom:24px;max-width:560px;margin-left:auto;margin-right:auto}
+  .newsletter-form{display:flex;max-width:480px;margin:0 auto;gap:10px;flex-wrap:wrap;justify-content:center}
+  .newsletter-form input{flex:1;min-width:220px;padding:14px 18px;border-radius:8px;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:14px;outline:none;backdrop-filter:blur(8px)}
+  .newsletter-form input::placeholder{color:rgba(255,255,255,.75)}
+  .newsletter-form button{padding:14px 28px;border-radius:8px;background:#fff;color:#ff2d55;font-weight:800;border:none;cursor:pointer;font-size:14px;transition:all .2s}
+  .newsletter-form button:hover{transform:translateY(-1px)}
+
+  footer{background:#060709;border-top:1px solid #1a1d27;padding:56px 0 24px;margin-top:48px}
+  .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;margin-bottom:40px}
+  .footer-col h4{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:18px;color:#fff}
+  .footer-col p{font-size:13.5px;color:#9aa3b2;margin-bottom:20px;line-height:1.7}
+  .footer-col ul{list-style:none}
+  .footer-col ul li{margin-bottom:10px}
+  .footer-col a{font-size:13.5px;color:#cdd2dc;transition:color .2s}
+  .footer-col a:hover{color:#ff2d55}
+  .socials{display:flex;gap:10px;margin-top:14px}
+  .socials a{width:38px;height:38px;border-radius:8px;background:#11141c;border:1px solid #1a1d27;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s}
+  .socials a:hover{background:#ff2d55;border-color:#ff2d55;color:#fff}
+  .footer-bottom{border-top:1px solid #1a1d27;padding-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#9aa3b2}
+
+  .tags-section{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .tag-pill{font-size:12.5px;padding:6px 14px;background:#161a24;border:1px solid #1a1d27;border-radius:20px;color:#cdd2dc;cursor:pointer;transition:all .2s}
+  .tag-pill:hover{background:#ff2d55;border-color:#ff2d55;color:#fff}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .split .news-card .img{aspect-ratio:16/9}
+
+  @media(max-width:1024px){
+    .hero-grid{grid-template-columns:1fr}
+    .news-grid{grid-template-columns:repeat(2,1fr)}
+    .two-col{grid-template-columns:1fr}
+    .feature-card{grid-template-columns:1fr}
+    .most-row{grid-template-columns:repeat(2,1fr)}
+    .cat-grid{grid-template-columns:repeat(3,1fr)}
+    .footer-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:700px){
+    .header-row{flex-wrap:wrap;height:auto;padding:14px 0;gap:12px}
+    .nav-main{overflow-x:auto;width:100%}
+    .nav-main a{white-space:nowrap;font-size:13px;padding:6px 10px}
+    .header-actions .search{display:none}
+    .news-grid{grid-template-columns:1fr}
+    .most-row{grid-template-columns:1fr}
+    .cat-grid{grid-template-columns:repeat(2,1fr)}
+    .footer-grid{grid-template-columns:1fr}
+    .hero-overlay h1{font-size:24px}
+    .feature-card .body{padding:24px}
+    .feature-card h2{font-size:22px}
+    .newsletter{padding:32px 20px}
+    .newsletter h2{font-size:24px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="container topbar-row">
+    <div class="topbar-left">
+      <span>📅 <strong id="fecha">Miércoles, 13 de marzo de 2026</strong></span>
+      <span>🌤️ Madrid 18°</span>
+      <span>🕒 Actualizado cada 60s</span>
+    </div>
+    <div class="topbar-right">
+      <a href="#">Iniciar sesión</a>
+      <a href="#">Suscríbete</a>
+      <a href="#">ES</a>
+    </div>
+  </div>
+</div>
+
+<div class="ticker">
+  <div class="ticker-label">EN VIVO</div>
+  <div class="ticker-wrap">
+    <div class="ticker-track">
+      <div class="ticker-item"><span class="sym">IBEX 35</span><span class="val">11.247,82</span><span class="up">+0,84%</span></div>
+      <div class="ticker-item"><span class="sym">S&P 500</span><span class="val">5.892,14</span><span class="up">+0,42%</span></div>
+      <div class="ticker-item"><span class="sym">NASDAQ</span><span class="val">21.118,76</span><span class="up">+0,91%</span></div>
+      <div class="ticker-item"><span class="sym">DAX</span><span class="val">19.847,30</span><span class="down">-0,12%</span></div>
+      <div class="ticker-item"><span class="sym">BTC</span><span class="val">$121.840</span><span class="up">+2,18%</span></div>
+      <div class="ticker-item"><span class="sym">ETH</span><span class="val">$5.342</span><span class="up">+1,76%</span></div>
+      <div class="ticker-item"><span class="sym">ORO</span><span class="val">$3.187/oz</span><span class="up">+0,62%</span></div>
+      <div class="ticker-item"><span class="sym">PETRÓLEO</span><span class="val">$84,12</span><span class="down">-0,34%</span></div>
+      <div class="ticker-item"><span class="sym">EUR/USD</span><span class="val">1,0842</span><span class="up">+0,18%</span></div>
+      <div class="ticker-item"><span class="sym">AAPL</span><span class="val">$248,91</span><span class="up">+1,12%</span></div>
+      <div class="ticker-item"><span class="sym">TSLA</span><span class="val">$412,40</span><span class="down">-0,87%</span></div>
+      <div class="ticker-item"><span class="sym">NVDA</span><span class="val">$1.108,55</span><span class="up">+3,42%</span></div>
+      <div class="ticker-item"><span class="sym">MSFT</span><span class="val">$487,22</span><span class="up">+0,52%</span></div>
+      <div class="ticker-item"><span class="sym">META</span><span class="val">$612,18</span><span class="up">+1,84%</span></div>
+      <div class="ticker-item"><span class="sym">GOOGL</span><span class="val">$204,76</span><span class="up">+0,28%</span></div>
+      <div class="ticker-item"><span class="sym">IBEX 35</span><span class="val">11.247,82</span><span class="up">+0,84%</span></div>
+      <div class="ticker-item"><span class="sym">S&P 500</span><span class="val">5.892,14</span><span class="up">+0,42%</span></div>
+      <div class="ticker-item"><span class="sym">NASDAQ</span><span class="val">21.118,76</span><span class="up">+0,91%</span></div>
+      <div class="ticker-item"><span class="sym">DAX</span><span class="val">19.847,30</span><span class="down">-0,12%</span></div>
+      <div class="ticker-item"><span class="sym">BTC</span><span class="val">$121.840</span><span class="up">+2,18%</span></div>
+      <div class="ticker-item"><span class="sym">ETH</span><span class="val">$5.342</span><span class="up">+1,76%</span></div>
+      <div class="ticker-item"><span class="sym">ORO</span><span class="val">$3.187/oz</span><span class="up">+0,62%</span></div>
+      <div class="ticker-item"><span class="sym">PETRÓLEO</span><span class="val">$84,12</span><span class="down">-0,34%</span></div>
+      <div class="ticker-item"><span class="sym">EUR/USD</span><span class="val">1,0842</span><span class="up">+0,18%</span></div>
+      <div class="ticker-item"><span class="sym">AAPL</span><span class="val">$248,91</span><span class="up">+1,12%</span></div>
+      <div class="ticker-item"><span class="sym">TSLA</span><span class="val">$412,40</span><span class="down">-0,87%</span></div>
+      <div class="ticker-item"><span class="sym">NVDA</span><span class="val">$1.108,55</span><span class="up">+3,42%</span></div>
+      <div class="ticker-item"><span class="sym">MSFT</span><span class="val">$487,22</span><span class="up">+0,52%</span></div>
+      <div class="ticker-item"><span class="sym">META</span><span class="val">$612,18</span><span class="up">+1,84%</span></div>
+      <div class="ticker-item"><span class="sym">GOOGL</span><span class="val">$204,76</span><span class="up">+0,28%</span></div>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="container header-row">
+    <a href="#" class="logo"><div class="logo-mark">N</div><span>Nexus<b>News</b></span></a>
+    <nav class="nav-main">
+      <a href="#" class="active">Inicio</a>
+      <a href="#tech">Tecnología</a>
+      <a href="#mundo">Mundo</a>
+      <a href="#deportes">Deportes</a>
+      <a href="#finanzas">Finanzas</a>
+      <a href="#gaming">Gaming</a>
+      <a href="#ciencia">Ciencia</a>
+      <a href="#opinion">Opinión</a>
+    </nav>
+    <div class="header-actions">
+      <div class="search">🔍<input type="text" placeholder="Buscar noticias..." /></div>
+      <button class="btn btn-ghost">🔔</button>
+      <button class="btn btn-primary">+ Suscríbete</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <article class="hero-main">
+        <div class="ph"></div>
+        <div class="hero-overlay">
+          <span class="tag live">Última Hora</span>
+          <h1>La UE aprueba la Ley IA 2.0: los modelos generativos deberán ser auditados cada 90 días</h1>
+          <p>Bruselas endurece la regulación con multas de hasta el 7% de la facturación global. OpenAI, Anthropic y Mistral confirman que ya trabajan en los informes obligatorios que verán la luz en julio.</p>
+          <div class="meta"><strong>Por Marta Velázquez</strong> · Tecnología · Hace 23 min · 4 min lectura</div>
+        </div>
+      </article>
+      <div class="hero-side">
+        <div class="side-card">
+          <div class="thumb"></div>
+          <div class="body">
+            <div class="cat">Mercados</div>
+            <h3>El oro marca un nuevo máximo histórico en 3.187 dólares por onza</h3>
+            <div class="time">Hace 42 min</div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="thumb"></div>
+          <div class="body">
+            <div class="cat">Ciencia</div>
+            <h3>La NASA confirma Artemis III para 2028: "la humanidad volverá a pisar la Luna"</h3>
+            <div class="time">Hace 1 h</div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="thumb"></div>
+          <div class="body">
+            <div class="cat">Deportes</div>
+            <h3>España, campeona del Mundial 2026: Lamine Yamal firma el gol decisivo</h3>
+            <div class="time">Hace 2 h</div>
+          </div>
+        </div>
+        <div class="side-card">
+          <div class="thumb"></div>
+          <div class="body">
+            <div class="cat">Mundo</div>
+            <h3>Cumbre del clima de Nairobi: 47 países firman el fin de los combustibles fósiles</h3>
+            <div class="time">Hace 3 h</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="categorias">
+  <div class="container">
+    <div class="section-head"><h2>Explora por categoría</h2><a href="#" class="more">Ver todas →</a></div>
+    <div class="cat-grid">
+      <a href="#" class="cat-card"><div class="icon">🤖</div><div class="name">Inteligencia Artificial</div><div class="count">1.247 noticias</div></a>
+      <a href="#" class="cat-card"><div class="icon">📱</div><div class="name">Tecnología</div><div class="count">982</div></a>
+      <a href="#" class="cat-card"><div class="icon">🎮</div><div class="name">Gaming</div><div class="count">645</div></a>
+      <a href="#" class="cat-card"><div class="icon">💰</div><div class="name">Finanzas</div><div class="count">1.103</div></a>
+      <a href="#" class="cat-card"><div class="icon">🌍</div><div class="name">Mundo</div><div class="count">1.842</div></a>
+      <a href="#" class="cat-card"><div class="icon">⚽</div><div class="name">Deportes</div><div class="count">1.521</div></a>
+      <a href="#" class="cat-card"><div class="icon">🔬</div><div class="name">Ciencia</div><div class="count">487</div></a>
+      <a href="#" class="cat-card"><div class="icon">🎬</div><div class="name">Cultura</div><div class="count">512</div></a>
+      <a href="#" class="cat-card"><div class="icon">🏛️</div><div class="name">Política</div><div class="count">876</div></a>
+      <a href="#" class="cat-card"><div class="icon">🌱</div><div class="name">Clima</div><div class="count">298</div></a>
+      <a href="#" class="cat-card"><div class="icon">🚗</div><div class="name">Movilidad</div><div class="count">367</div></a>
+      <a href="#" class="cat-card"><div class="icon">💊</div><div class="name">Salud</div><div class="count">622</div></a>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
+
+<section class="block" id="tech">
+  <div class="container">
+    <div class="section-head"><h2>Tecnología & Inteligencia Artificial</h2><a href="#" class="more">Más tecnología →</a></div>
+    <div class="news-grid">
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)"></div>
+        <div class="body">
+          <div class="cat">IA</div>
+          <h3>GPT-7 aprueba el examen médico MIR con una nota de 92 sobre 100</h3>
+          <div class="meta">Hace 4 h · ⏱ 5 min</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#7c2d12,#dc2626)"></div>
+        <div class="body">
+          <div class="cat">Hardware</div>
+          <h3>NVIDIA anuncia la GPU Rubin Ultra: 50 PFLOPS y consumo un 40% menor</h3>
+          <div class="meta">Hace 6 h · ⏱ 3 min</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#14532d,#22c55e)"></div>
+        <div class="body">
+          <div class="cat">Ciberseguridad</div>
+          <h3>Ataque ransomware a 14 hospitales europeos: ¿qué cambió en 2026?</h3>
+          <div class="meta">Hace 7 h · ⏱ 6 min</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#581c87,#a855f7)"></div>
+        <div class="body">
+          <div class="cat">Dispositivos</div>
+          <h3>iPhone 18 Pro con chip A20 Pro y cámara periscopio 8x: todo lo que sabemos</h3>
+          <div class="meta">Hace 9 h · ⏱ 4 min</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="mundo" style="background:#0d0f15">
+  <div class="container">
+    <div class="section-head"><h2>Mundo & Geopolítica</h2><a href="#" class="more">Más mundo →</a></div>
+    <div class="two-col">
+      <div class="news-grid" style="grid-template-columns:repeat(2,1fr)">
+        <article class="news-card">
+          <div class="img" style="background:linear-gradient(135deg,#7f1d1d,#dc2626)"></div>
+          <div class="body">
+            <div class="cat">Europa</div>
+            <h3>Bruselas activa el mecanismo de defensa común por primera vez desde 2022</h3>
+            <div class="meta">Hace 5 h</div>
+          </div>
+        </article>
+        <article class="news-card">
+          <div class="img" style="background:linear-gradient(135deg,#1e40af,#3b82f6)"></div>
+          <div class="body">
+            <div class="cat">Asia</div>
+            <h3>China presenta el tren maglev más rápido del mundo: 650 km/h en servicio comercial</h3>
+            <div class="meta">Hace 8 h</div>
+          </div>
+        </article>
+        <article class="news-card">
+          <div class="img" style="background:linear-gradient(135deg,#365314,#84cc16)"></div>
+          <div class="body">
+            <div class="cat">Latinoamérica</div>
+            <h3>Brasil alcanza el 92% de energía limpia y se convierte en referencia global</h3>
+            <div class="meta">Hace 10 h</div>
+          </div>
+        </article>
+        <article class="news-card">
+          <div class="img" style="background:linear-gradient(135deg,#78350f,#f59e0b)"></div>
+          <div class="body">
+            <div class="cat">Oriente Medio</div>
+            <h3>Acuerdo histórico en Riad: alto el fuego y corredor humanitario permanente</h3>
+            <div class="meta">Hace 12 h</div>
+          </div>
+        </article>
+      </div>
+      <aside class="sidebar">
+        <div class="weather-card">
+          <div class="city">📍 Madrid, España</div>
+          <div class="temp">18°</div>
+          <div class="cond">Soleado · Sensación 17°</div>
+          <div class="row"><span>Máx / Mín</span><span>22° / 9°</span></div>
+          <div class="row"><span>Humedad</span><span>54%</span></div>
+          <div class="row"><span>Viento</span><span>12 km/h</span></div>
+          <div class="row"><span>Lluvia</span><span>0%</span></div>
+          <div class="row"><span>UV</span><span>5 Moderado</span></div>
+        </div>
+        <div class="poll">
+          <h3>📊 Encuesta del día</h3>
+          <p style="font-size:14px;color:#cdd2dc;margin-bottom:14px">¿Cuál será el sector más rentable de 2026?</p>
+          <div class="poll-opt"><span>🤖 Inteligencia Artificial</span><span class="pct">42%</span></div>
+          <div class="poll-opt"><span>💊 Biotecnología</span><span class="pct">27%</span></div>
+          <div class="poll-opt"><span>🌱 Energías limpias</span><span class="pct">19%</span></div>
+          <div class="poll-opt"><span>🚗 Movilidad eléctrica</span><span class="pct">12%</span></div>
+          <p style="font-size:11px;color:#9aa3b2;margin-top:10px">8.412 votos</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="finanzas">
+  <div class="container">
+    <div class="section-head"><h2>Finanzas & Mercados</h2><a href="#" class="more">Más finanzas →</a></div>
+    <div class="feature-card">
+      <div class="img"></div>
+      <div class="body">
+        <span class="tag">Reportaje</span>
+        <h2>Bitcoin supera los 120.000 dólares: ¿estamos ante una nueva corrida alcista o una burbuja?</h2>
+        <p>Analizamos los cinco factores que están empujando a la criptomoneda a máximos históricos: la aprobación de los ETF spot, la acumulación de tesorerías corporativas, el halving, la regulación y la crisis de deuda soberana. Voces a favor y en contra desde Wall Street hasta la City londinense.</p>
+        <div class="meta"><strong>Por Lucía Marín</strong> · Finanzas · Lectura 12 min</div>
+      </div>
+    </div>
+    <div class="news-grid" style="margin-top:28px">
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#166534,#22c55e)"></div>
+        <div class="body">
+          <div class="cat">Bolsa</div>
+          <h3>El Ibex 35 roza los 11.300 puntos animado por la banca y Repsol</h3>
+          <div class="meta">Hace 2 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#0e7490,#06b6d4)"></div>
+        <div class="body">
+          <div class="cat">Empresas</div>
+          <h3>Inditex cierra el mejor año de su historia con un beneficio de 6.200 millones</h3>
+          <div class="meta">Hace 4 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#7c2d12,#ea580c)"></div>
+        <div class="body">
+          <div class="cat">Cripto</div>
+          <h3>Ethereum staking: el 38% del suministro total ya está bloqueado</h3>
+          <div class="meta">Hace 5 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#1e3a8a,#2563eb)"></div>
+        <div class="body">
+          <div class="cat">Vivienda</div>
+          <h3>El precio de la vivienda en España sube un 6,8% y Madrid marca récords</h3>
+          <div class="meta">Hace 7 h</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="deportes" style="background:#0d0f15">
+  <div class="container">
+    <div class="section-head"><h2>Deportes</h2><a href="#" class="more">Más deportes →</a></div>
+    <div class="news-grid">
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#facc15,#f59e0b)"></div>
+        <div class="body">
+          <div class="cat">Fútbol</div>
+          <h3>Real Madrid presenta a Mbappé como su nuevo capitán: "vengo a hacer historia"</h3>
+          <div class="meta">Hace 3 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#b91c1c,#ef4444)"></div>
+        <div class="body">
+          <div class="cat">Fórmula 1</div>
+          <h3>Alonso anuncia su retirada a final de temporada: "me voy siendo feliz"</h3>
+          <div class="meta">Hace 6 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#1d4ed8,#3b82f6)"></div>
+        <div class="body">
+          <div class="cat">Baloncesto</div>
+          <h3>La NBA estrena formato de playoffs con un "torneo final" de 8 equipos</h3>
+          <div class="meta">Hace 9 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#166534,#10b981)"></div>
+        <div class="body">
+          <div class="cat">Tenis</div>
+          <h3>Alcaraz gana el Australian Open y recupera el número 1 del ranking ATP</h3>
+          <div class="meta">Hace 11 h</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="gaming">
+  <div class="container">
+    <div class="section-head"><h2>Gaming & Entretenimiento</h2><a href="#" class="more">Más gaming →</a></div>
+    <div class="split">
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"></div>
+        <div class="body">
+          <div class="cat">PlayStation</div>
+          <h3>PS6 confirmada para 2027: Sony adelanta compatibilidad total con PS5 y PSVR3</h3>
+          <p style="font-size:13.5px;color:#9aa3b2;margin-bottom:8px">La nueva consola llegará con un SSD de 4 TB, 32 GB de RAM y un SoC custom de 4 nm fabricado por TSMC. Sony promete 8K nativo y frame rates de 120 fps estables.</p>
+          <div class="meta">Hace 5 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#14532d,#16a34a)"></div>
+        <div class="body">
+          <div class="cat">Xbox</div>
+          <h3>Xbox Helix: Microsoft entra en el mundo del PC gaming portátil con pantalla OLED 144 Hz</h3>
+          <p style="font-size:13.5px;color:#9aa3b2;margin-bottom:8px">Estratégico movimiento de Redmond para competir con Steam Deck y ASUS ROG Ally. Tendrá un chip Ryzen Z2 Extreme y soporte nativo para Game Pass.</p>
+          <div class="meta">Hace 8 h</div>
+        </div>
+      </article>
+    </div>
+    <div class="news-grid" style="margin-top:28px">
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#581c87,#9333ea)"></div>
+        <div class="body">
+          <div class="cat">eSports</div>
+          <h3>El Mundial de League of Legends 2026 se celebrará en Seúl con premio récord de 25 M$</h3>
+          <div class="meta">Hace 4 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#7f1d1d,#dc2626)"></div>
+        <div class="body">
+          <div class="cat">Lanzamientos</div>
+          <h3>GTA VI confirma fecha de lanzamiento: 14 de octubre de 2026 en PS5 y Xbox</h3>
+          <div class="meta">Hace 6 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#1e40af,#3b82f6)"></div>
+        <div class="body">
+          <div class="cat">Nintendo</div>
+          <h3>Nintendo Switch 2 vende 18 millones de unidades en sus primeros 60 días</h3>
+          <div class="meta">Hace 9 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#92400e,#f59e0b)"></div>
+        <div class="body">
+          <div class="cat">VR / AR</div>
+          <h3>Apple Vision Pro 2: el casco que por fin convencerá al gran público</h3>
+          <div class="meta">Hace 12 h</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="ciencia" style="background:#0d0f15">
+  <div class="container">
+    <div class="section-head"><h2>Ciencia & Salud</h2><a href="#" class="more">Más ciencia →</a></div>
+    <div class="two-col">
+      <div>
+        <div class="news-grid" style="grid-template-columns:repeat(2,1fr)">
+          <article class="news-card">
+            <div class="img" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"></div>
+            <div class="body">
+              <div class="cat">Salud</div>
+              <h3>Científicos españoles logran revertir la diabetes tipo 1 con terapia génica</h3>
+              <div class="meta">Hace 5 h</div>
+            </div>
+          </article>
+          <article class="news-card">
+            <div class="img" style="background:linear-gradient(135deg,#7f1d1d,#dc2626)"></div>
+            <div class="body">
+              <div class="cat">Medicina</div>
+              <h3>La primera vacuna universal contra la gripe llega a las farmacias españolas</h3>
+              <div class="meta">Hace 8 h</div>
+            </div>
+          </article>
+          <article class="news-card">
+            <div class="img" style="background:linear-gradient(135deg,#581c87,#9333ea)"></div>
+            <div class="body">
+              <div class="cat">Espacio</div>
+              <h3>La ESA descubre un exoplaneta habitable a solo 12 años luz de la Tierra</h3>
+              <div class="meta">Hace 11 h</div>
+            </div>
+          </article>
+          <article class="news-card">
+            <div class="img" style="background:linear-gradient(135deg,#166534,#16a34a)"></div>
+            <div class="body">
+              <div class="cat">Energía</div>
+              <h3>La fusión nuclear comercial será una realidad en 2034, asegura el MIT</h3>
+              <div class="meta">Hace 14 h</div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="top-list">
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:6px">🔥 Lo más leído hoy</h3>
+          <div class="item">
+            <div class="num">1</div>
+            <div><h4>GPT-7 aprueba el examen MIR con un 92 sobre 100</h4><div class="cat">Tecnología · 287K lecturas</div></div>
+          </div>
+          <div class="item">
+            <div class="num">2</div>
+            <div><h4>Bitcoin supera los 120.000 dólares: ¿burbuja o realidad?</h4><div class="cat">Finanzas · 214K lecturas</div></div>
+          </div>
+          <div class="item">
+            <div class="num">3</div>
+            <div><h4>España, campeona del Mundial 2026</h4><div class="cat">Deportes · 198K lecturas</div></div>
+          </div>
+          <div class="item">
+            <div class="num">4</div>
+            <div><h4>PS6 confirmada para 2027 con SSD de 4 TB</h4><div class="cat">Gaming · 165K lecturas</div></div>
+          </div>
+          <div class="item">
+            <div class="num">5</div>
+            <div><h4>Terapia génica que revierte la diabetes tipo 1</h4><div class="cat">Salud · 142K lecturas</div></div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="tendencia">
+  <div class="container">
+    <div class="section-head"><h2>Tendencias 2026</h2><a href="#" class="more">Ver todas →</a></div>
+    <div class="most-row">
+      <div class="most-item">
+        <div class="img" style="background:linear-gradient(135deg,#1e3a8a,#3b82f6)"></div>
+        <div class="body"><div class="n">Trending #1</div><h4>Los agentes de IA ya reemplazan al 18% de los trabajadores del conocimiento</h4></div>
+      </div>
+      <div class="most-item">
+        <div class="img" style="background:linear-gradient(135deg,#7c2d12,#ea580c)"></div>
+        <div class="body"><div class="n">Trending #2</div><h4>Movilidad eléctrica: el 60% de los coches vendidos en Europa ya son EV</h4></div>
+      </div>
+      <div class="most-item">
+        <div class="img" style="background:linear-gradient(135deg,#166534,#22c55e)"></div>
+        <div class="body"><div class="n">Trending #3</div><h4>Realidad extendida (XR): Apple, Meta y Samsung compiten por el mercado</h4></div>
+      </div>
+      <div class="most-item">
+        <div class="img" style="background:linear-gradient(135deg,#581c87,#a855f7)"></div>
+        <div class="body"><div class="n">Trending #4</div><h4>Computación cuántica: IBM anuncia el primer procesador de 100.000 cúbits</h4></div>
+      </div>
+      <div class="most-item">
+        <div class="img" style="background:linear-gradient(135deg,#b91c1c,#ef4444)"></div>
+        <div class="body"><div class="n">Trending #5</div><h4>Biotecnología: los alimentos celulares llegan a los supermercados</h4></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="opinion" style="background:#0d0f15">
+  <div class="container">
+    <div class="section-head"><h2>Opinión & Editoriales</h2><a href="#" class="more">Más opinión →</a></div>
+    <div class="news-grid">
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#0c4a6e,#0284c7)"></div>
+        <div class="body">
+          <div class="cat">Editorial</div>
+          <h3>Por qué la regulación de la IA no puede esperar</h3>
+          <div class="meta">Por Carlos Reneses · Hace 6 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#581c87,#9333ea)"></div>
+        <div class="body">
+          <div class="cat">Columna</div>
+          <h3>El precio de la vivienda: cuando el mercado deja de ser justo</h3>
+          <div class="meta">Por Ana Bermejo · Hace 8 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#166534,#10b981)"></div>
+        <div class="body">
+          <div class="cat">Análisis</div>
+          <h3>El Mundial de 2026 y el nuevo equilibrio del fútbol global</h3>
+          <div class="meta">Por Jorge Madridejos · Hace 10 h</div>
+        </div>
+      </article>
+      <article class="news-card">
+        <div class="img" style="background:linear-gradient(135deg,#92400e,#f59e0b)"></div>
+        <div class="body">
+          <div class="cat">Tribuna</div>
+          <h3>Europa necesita una política tecnológica seria, no más rhetoric</h3>
+          <div class="meta">Por Elena Sánchez-Montero · Hace 12 h</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="container">
+    <div class="section-head"><h2>Temas del momento</h2></div>
+    <div class="tags-section">
+      <span class="tag-pill">#LeyIA20</span>
+      <span class="tag-pill">#Bitcoin120k</span>
+      <span class="tag-pill">#Mundial2026</span>
+      <span class="tag-pill">#GPT7</span>
+      <span class="tag-pill">#PS6</span>
+      <span class="tag-pill">#ArtemisIII</span>
+      <span class="tag-pill">#CumbreClima</span>
+      <span class="tag-pill">#Inditex</span>
+      <span class="tag-pill">#NVDRubin</span>
+      <span class="tag-pill">#CumbreBruselas</span>
+      <span class="tag-pill">#NintendoSwitch2</span>
+      <span class="tag-pill">#VisionPro2</span>
+      <span class="tag-pill">#Iphone18</span>
+      <span class="tag-pill">#TerapiaGénica</span>
+      <span class="tag-pill">#FusiónNuclear</span>
+      <span class="tag-pill">#XR</span>
+      <span class="tag-pill">#Cuántica</span>
+      <span class="tag-pill">#Mbappé</span>
+    </div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="newsletter">
+    <h2>📬 Recibe la actualidad en tu bandeja</h2>
+    <p>Suscríbete al newsletter diario de NexusNews y recibe cada mañana un resumen de las 10 noticias que de verdad importan, escritas por nuestros editores.</p>
+    <form class="newsletter-form">
+      <input type="email" placeholder="tu@correo.com" />
+      <button type="button">Suscribirme gratis</button>
+    </form>
+    <p style="margin-top:18px;font-size:12px;opacity:.85">Más de 240.000 suscriptores confían en NexusNews</p>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <a href="#" class="logo" style="margin-bottom:18px"><div class="logo-mark">N</div><span>Nexus<b>News</b></span></a>
+        <p>El medio digital de referencia para informarte sobre el mundo que cambia. Tecnología, finanzas, cultura y mucho más, con el rigor de una redacción profesional y la velocidad de una plataforma nativa digital.</p>
+        <div class="socials">
+          <a href="#" title="X / Twitter">𝕏</a>
+          <a href="#" title="Facebook">f</a>
+          <a href="#" title="Instagram">📷</a>
+          <a href="#" title="YouTube">▶</a>
+          <a href="#" title="LinkedIn">in</a>
+          <a href="#" title="TikTok">♪</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Secciones</h4>
+        <ul>
+          <li><a href="#">Tecnología</a></li>
+          <li><a href="#">Inteligencia Artificial</a></li>
+          <li><a href="#">Finanzas</a></li>
+          <li><a href="#">Deportes</a></li>
+          <li><a href="#">Gaming</a></li>
+          <li><a href="#">Ciencia</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Empresa</h4>
+        <ul>
+          <li><a href="#">Quiénes somos</a></li>
+          <li><a href="#">Redacción</a></li>
+          <li><a href="#">Trabaja con nosotros</a></li>
+          <li><a href="#">Publicidad</a></li>
+          <li><a href="#">Contacto</a></li>
+          <li><a href="#">Kit de prensa</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Aviso legal</a></li>
+          <li><a href="#">Política de privacidad</a></li>
+          <li><a href="#">Cookies</a></li>
+          <li><a href="#">Política editorial</a></li>
+          <li><a href="#">Defensor del lector</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 NexusNews Media S.L. · Todos los derechos reservados</div>
+      <div>Hecho con ❤ en Madrid · ISSN 2950-2026</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.news-card, .side-card, .most-item, .cat-card').forEach(c=>{
+    c.addEventListener('click',()=>{const t=c.querySelector('h3, h4, .name');if(t)console.log('→',t.textContent.trim())});
+  });
+  const f=new Date();
+  const dias=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('fecha').textContent=`${dias[f.getDay()]}, ${f.getDate()} de ${meses[f.getMonth()]} de ${f.getFullYear()}`;
+</script>
+</body>
+</html>
